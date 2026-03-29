@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# openclaw-dashboard
 
-## Getting Started
+OpenClaw workspace를 웹에서 읽기 전용으로 탐색하는 Next.js 대시보드입니다.
 
-First, run the development server:
+## 개요
+
+이 프로젝트는 다음 목적을 가집니다.
+
+- `/Users/positoy/.openclaw/workspace` 디렉토리를 직접 탐색
+- Markdown 파일을 선택해서 웹에서 읽기 전용으로 조회
+- 왼쪽에는 file tree, 오른쪽에는 markdown viewer 표시
+- 파일 편집 기능은 제공하지 않음
+
+## 기술 스택
+
+- Node.js 24
+- Next.js 16
+- TypeScript
+- pnpm
+- shadcn/ui
+- Tailwind CSS
+
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+기본 실행 주소:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `http://localhost:80`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 기능
 
-## Learn More
+- workspace 파일 트리 표시
+- Markdown 파일 클릭 시 본문 렌더링
+- 폴더 포함 전체 디렉토리 구조 탐색
+- 읽기 전용 뷰어
 
-To learn more about Next.js, take a look at the following resources:
+## 구조
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app/page.tsx` — 메인 레이아웃
+- `src/components/workspace-tree.tsx` — 파일 트리 렌더링
+- `src/lib/workspace.ts` — workspace fs 접근 유틸
+- `src/components/ui/*` — shadcn/ui 컴포넌트
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 참고
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+이 프로젝트는 OpenClaw 워크스페이스를 문서 뷰어 형태로 빠르게 훑기 위한 내부 도구입니다.
