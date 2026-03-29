@@ -7,8 +7,8 @@ OpenClaw workspace를 웹에서 읽기 전용으로 탐색하는 Next.js 대시�
 이 프로젝트는 다음 목적을 가집니다.
 
 - `/Users/positoy/.openclaw/workspace` 디렉토리를 직접 탐색
-- Markdown 파일을 선택해서 웹에서 읽기 전용으로 조회
-- 왼쪽에는 file tree, 오른쪽에는 markdown viewer 표시
+- 텍스트 파일을 선택해서 웹에서 읽기 전용으로 조회
+- 왼쪽에는 file tree, 오른쪽에는 viewer 표시
 - 파일 편집 기능은 제공하지 않음
 
 ## 기술 스택
@@ -17,6 +17,7 @@ OpenClaw workspace를 웹에서 읽기 전용으로 탐색하는 Next.js 대시�
 - Next.js 16
 - TypeScript
 - pnpm
+- react-aria-components
 - shadcn/ui
 - Tailwind CSS
 
@@ -29,20 +30,24 @@ pnpm dev
 
 기본 실행 주소:
 
-- `http://localhost:80`
+- `http://localhost:3000`
 
 ## 기능
 
-- workspace 파일 트리 표시
-- Markdown 파일 클릭 시 본문 렌더링
+- `/Users/positoy/.openclaw/workspace`를 루트로 한 파일 트리 표시
+- 텍스트 파일만 트리에 표시하고 `.openclaw`, `.git`, `node_modules` 같은 내부 디렉토리는 숨김
+- 파일을 한 번 클릭하면 오른쪽 뷰어에 즉시 열림
+- Markdown 파일은 렌더링해서 표시하고, 그 외 텍스트 파일은 plain text로 표시
 - 폴더 포함 전체 디렉토리 구조 탐색
 - 읽기 전용 뷰어
+- 시스템 sans 폰트 스택 사용
 
 ## 구조
 
 - `src/app/page.tsx` — 메인 레이아웃
-- `src/components/workspace-tree.tsx` — 파일 트리 렌더링
-- `src/lib/workspace.ts` — workspace fs 접근 유틸
+- `src/components/workspace-tree.tsx` — react-aria 기반 파일 트리 렌더링
+- `src/lib/workspace.ts` — workspace fs 접근 및 텍스트 파일 필터링
+- `src/lib/workspace-shared.ts` — 공유 타입 및 파일 경로 헬퍼
 - `src/components/ui/*` — shadcn/ui 컴포넌트
 
 ## 참고

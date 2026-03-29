@@ -1,8 +1,54 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isMarkdownPath, type WorkspaceNode } from "@/lib/workspace-shared";
 
 const WORKSPACE_ROOT = "/Users/positoy/.openclaw/workspace";
-const ALLOWED_EXTENSIONS = new Set([".md", ".MD"]);
+const WORKSPACE_ROOT_NAME = path.basename(WORKSPACE_ROOT);
+const HIDDEN_DIRECTORIES = new Set([".git", "node_modules", ".openclaw"]);
+const TEXT_FILE_EXTENSIONS = new Set([
+  ".c",
+  ".cc",
+  ".conf",
+  ".cpp",
+  ".css",
+  ".csv",
+  ".env",
+  ".gitignore",
+  ".go",
+  ".html",
+  ".java",
+  ".js",
+  ".json",
+  ".jsx",
+  ".log",
+  ".md",
+  ".mdx",
+  ".mjs",
+  ".py",
+  ".rb",
+  ".rs",
+  ".sh",
+  ".sql",
+  ".svg",
+  ".toml",
+  ".ts",
+  ".tsx",
+  ".txt",
+  ".xml",
+  ".yaml",
+  ".yml",
+]);
+const TEXT_FILE_BASENAMES = new Set([
+  ".env",
+  ".env.local",
+  ".env.development",
+  ".env.production",
+  "Dockerfile",
+  "LICENSE",
+  "Makefile",
+  "README",
+  "README.md",
+]);
 
 function normalizeRelativePath(input: string) {
   const cleaned = input.replace(/^\/+/, "");
@@ -24,29 +70,37 @@ function resolveWorkspacePath(relativePath = "") {
   return safeFull;
 }
 
-export type WorkspaceNode = {
-  name: string;
-  path: string;
-  isDirectory: boolean;
-  children?: WorkspaceNode[];
-};
+export { WORKSPACE_ROOT_NAME };
+
+function isTextFileName(fileName: string) {
+  const extension = path.extname(fileName).toLowerCase();
+  return TEXT_FILE_EXTENSIONS.has(extension) || TEXT_FILE_BASENAMES.has(fileName);
+}
 
 export async function readWorkspaceTree(dir = ""): Promise<WorkspaceNode[]> {
   const fullPath = resolveWorkspacePath(dir);
   const entries = await fs.readdir(fullPath, { withFileTypes: true });
 
-  const nodes = await Promise.all(
+  const mappedNodes: Array<WorkspaceNode | null> = await Promise.all(
     entries
-      .filter((entry) => entry.name !== "node_modules" && entry.name !== ".git")
+      .filter((entry) => !(entry.isDirectory() && HIDDEN_DIRECTORIES.has(entry.name)))
       .map(async (entry) => {
         const relativePath = path.posix.join(dir, entry.name);
         if (entry.isDirectory()) {
+          const children = await readWorkspaceTree(relativePath);
+          if (children.length === 0) {
+            return null;
+          }
           return {
             name: entry.name,
             path: relativePath,
             isDirectory: true,
-            children: await readWorkspaceTree(relativePath),
+            children,
           } satisfies WorkspaceNode;
+        }
+
+        if (!isTextFileName(entry.name)) {
+          return null;
         }
 
         return {
@@ -57,13 +111,15 @@ export async function readWorkspaceTree(dir = ""): Promise<WorkspaceNode[]> {
       }),
   );
 
+  const nodes = mappedNodes.filter((node): node is WorkspaceNode => node !== null);
+
   return nodes.sort((a, b) => {
     if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
     return a.name.localeCompare(b.name);
   });
 }
 
-export async function readMarkdownFile(relativePath: string) {
+export async function readWorkspaceFile(relativePath: string) {
   const fullPath = resolveWorkspacePath(relativePath);
   const stats = await fs.stat(fullPath);
 
@@ -71,14 +127,13 @@ export async function readMarkdownFile(relativePath: string) {
     throw new Error("Not a file");
   }
 
-  if (!ALLOWED_EXTENSIONS.has(path.extname(fullPath))) {
-    throw new Error("Only markdown files are allowed");
+  if (!isTextFileName(path.basename(fullPath))) {
+    throw new Error("Only text files are allowed");
   }
 
   const content = await fs.readFile(fullPath, "utf8");
-  return { content, fullPath };
+  const extension = path.extname(fullPath).toLowerCase();
+  return { content, fullPath, extension };
 }
 
-export function isMarkdownPath(relativePath: string) {
-  return ALLOWED_EXTENSIONS.has(path.extname(relativePath));
-}
+export { isMarkdownPath };
